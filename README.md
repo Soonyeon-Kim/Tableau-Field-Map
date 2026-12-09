@@ -1,101 +1,104 @@
 # Tableau-Field-Map
 
-**Tableau 워크북의 계산식이 어디서 와서 어디에 쓰이는지, 한 장의 지도로 보여주는 도구.**
+[한국어](README.ko.md) · **English**
 
-> Map where every calculated field in a Tableau workbook comes from and where it is used.
-> Drop in a `.twbx`, get an offline HTML lineage map plus a list of duplicate-logic candidates.
-> Python standard library only — no install, no API key, no network.
+**See where every calculated field in a Tableau workbook comes from and where it is used, on a single map.**
 
-![계산식 Win rate의 리니지: 원본 컬럼 → 계산식 → 시트 → 대시보드](docs/readme/lineage.png)
+Drop in a `.twbx`, get an offline HTML lineage map plus a list of duplicate-logic candidates.
+Python standard library only: no install, no API key, no network.
 
-<sub>위 화면은 Salesforce가 대시보드 제작용으로 제공하는 샘플 기회 데이터([`examples/`](examples/salesforce-opportunities.twb))로 만들었다. `Win rate`가 어떤 원본 컬럼에서 만들어지고, 어떤 시트·대시보드에 쓰이는지 한눈에 보인다.</sub>
+![Lineage of the calculation "Win rate": data source columns → calculations → sheets → dashboard](docs/readme/lineage-en.png)
 
-## 시작하기
+<sub>The screenshot uses Salesforce's sample opportunity data for building dashboards ([`examples/`](examples/salesforce-opportunities.twb)). It shows which source columns `Win rate` is built from and which sheets and dashboard use it.</sub>
 
-**Claude Code (권장)**
+## Get started
+
+**Claude Code (recommended)**
 
 ```bash
 claude plugin install tableau-field-map --marketplace Soonyeon-Kim/Tableau-Field-Map
 ```
 
-설치 후 Claude Code를 재시작하고, 워크북이 있는 폴더에서 말하면 된다.
+Restart Claude Code, then just ask in the folder that holds your workbook:
 
 ```text
-이 Summary.twbx 계산식 리니지 맵 만들어줘
-Win rate가 어떤 컬럼에서 만들어졌는지, 어느 대시보드에 쓰이는지 알려줘
-중복되거나 안 쓰는 계산식이 있는지 찾아줘
+Build a calculation lineage map for Summary.twbx
+Which columns is "Win rate" built from, and which dashboards use it?
+Find duplicate or unused calculations in this workbook
 ```
 
-Claude가 `map.html`을 만들고, 통합 후보와 미사용 후보를 요약해 준다.
+Claude generates `map.html` and summarizes the merge candidates and unused candidates for you.
 
-**Claude Code 없이 (CLI)**
+**Without Claude Code (CLI)**
 
 ```bash
 git clone https://github.com/Soonyeon-Kim/Tableau-Field-Map.git
 cd Tableau-Field-Map
-python twbmap.py "<내 워크북>.twbx" --out out/
+python twbmap.py "<your workbook>.twbx" --out out/
 ```
 
-Python 3.9+ 외에 필요한 것이 없다. 코드를 고칠 필요도 없다 — 워크북 경로만 바꿔 넣으면 된다.
-먼저 써보고 싶으면 샘플로 실행한다.
+Python 3.9+ is all you need. You never have to edit the code: pass your own workbook path.
+To try it first, run the bundled sample:
 
 ```bash
 python twbmap.py examples/salesforce-opportunities.twb --out out/sample
 ```
 
-`out/sample/map.html`을 브라우저로 열면 위 화면이 나온다. 단일 파일이고 CDN이 없어서 인터넷이 막힌 사내망에서도 열린다.
+Open `out/sample/map.html` in a browser. It is a single file with no CDN, so it also works on an air-gapped network.
+The page has a language switch (`EN` / `한글`) in the top left.
 
-## 무엇을 보여주나
+## What you get
 
-`out/`에 세 파일이 만들어진다.
+Three files land in `out/`:
 
-| 파일 | 용도 |
+| File | Purpose |
 |---|---|
-| `map.html` | 브라우저로 여는 리니지 맵. 단일 파일, 오프라인 |
-| `map.md` | 통합 후보·재사용도·미사용 후보·이름 점검 리포트. git diff로 변경을 추적할 수 있다 |
-| `map.json` | 위 둘의 원자료 |
+| `map.html` | The interactive lineage map. Single file, works offline |
+| `map.md` | Report: merge candidates, reuse counts, unused candidates, naming check. Diff-friendly in git |
+| `map.json` | Raw data behind the two above |
 
-### 리니지: 원본 → 계산식 → 시트 → 대시보드
+### Lineage: source → calculation → sheet → dashboard
 
-왼쪽 목록에서 필드를 고르면 그 필드의 상류(무엇으로 만들어졌나)와 하류(어디에 쓰이나)가 그려진다.
-`⇄ 역방향`은 대시보드에서 거슬러 올라가고, `전체 맵`은 모든 계산식을 한 화면에 보여준다.
+Pick a field in the left list and see its upstream (what it is built from) and downstream (where it is used).
+`⇄ Reverse` walks back from a dashboard, and `Full Map` draws every calculation on one screen.
 
-![전체 맵: 원본 컬럼·계산식·시트·대시보드를 한 화면에](docs/readme/fullmap.png)
+![Full map: data source columns, calculations, sheets and the dashboard on one screen](docs/readme/fullmap-en.png)
 
-### 통합 후보: 비슷한 계산식 찾기
+### Merge candidates: find near-duplicate calculations
 
-수식이 거의 같은 쌍을 찾아 준다. 카테고리 문자열만 다른 동일 구조는 파라미터 하나로 합칠 수 있는 경우가 많다.
+Pairs of calculations with almost the same formula are listed. When two formulas differ only in a category string,
+a single parameter can often replace both.
 
-![통합 후보 탭: 유사도 0.949, 0.908 쌍](docs/readme/merge.png)
+![Merge Candidates tab: similarity 0.949 and 0.908 pairs](docs/readme/merge-en.png)
 
-그 밖에 **미사용 후보**, **복잡도**(수식 길이·층), **이름 점검** 탭이 있다.
+There are also tabs for **unused candidates**, **complexity** (formula length and depth) and a **naming check**.
 
-## 믿어도 되는 만큼만 말한다
+## It only claims what it can back up
 
-- **읽기 전용이다.** 워크북을 수정하지 않는다. 통합·리네임은 제안까지만 한다.
-- **추측하지 않는다.** 해석하지 못한 필드 참조는 목록으로 출력하고 종료코드 `2`로 실패한다.
-- **근거 강도를 구분한다.** 통합 후보(유사 로직)는 근거가 강하고, 이름 점검(리네임 제안)은 약하다. 화면에도 그렇게 표시된다.
-- **"미사용"은 "미사용 후보"다.** 대시보드 파라미터 컨트롤은 시트 의존성에 잡히지 않으니 지우기 전에 Tableau에서 직접 확인하라.
+- **Read-only.** It never modifies your workbook. Merges and renames are suggestions only.
+- **No guessing.** A field reference it cannot resolve is printed in a list and the run exits with code `2`.
+- **Evidence strength is labeled.** Merge candidates (similar logic) are strong evidence; the naming check (rename suggestions) is weak. The UI says so.
+- **"Unused" means "unused candidate".** Parameter controls on a dashboard do not show up as sheet dependencies, so check in Tableau before deleting anything.
 
-## ⚠️ 산출물에는 워크북의 필드명이 그대로 들어간다
+## ⚠️ Output contains your workbook's field names verbatim
 
-회사 워크북을 분석했다면 `out/`을 git에 올리거나 외부에 공유하지 마라. `.gitignore`가 `out/`·`descriptions.json`·`*.local.*`와
-`.twbx`/`.twb`/`.hyper`를 막고 있다(워크북에는 데이터가 내장된다). 해제하지 마라.
-이 저장소에 커밋된 워크북은 `examples/`의 공개 샘플 하나뿐이다.
+If you analyzed a company workbook, do not push `out/` to git or share it outside the company. `.gitignore` blocks
+`out/`, `descriptions.json`, `*.local.*` and `.twbx`/`.twb`/`.hyper` (a workbook embeds its data). Do not lift those rules.
+The only workbook committed to this repository is the public sample in `examples/`.
 
-## 개발
+## Development
 
 ```bash
-python test_twbmap.py      # 11/11 통과 기대
+python test_twbmap.py      # expect 12/12 passing
 ```
 
-| 문서 | 내용 |
+| Doc | Contents |
 |---|---|
-| [`ESSENTIAL.md`](ESSENTIAL.md) | 5분 요약 · 인수인계 |
-| [`docs/PRD.md`](docs/PRD.md) | 무엇을·왜 |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 어떻게 — 파이프라인, 이름 해석 규칙, **함정** |
-| [`CLAUDE.md`](CLAUDE.md) | 코딩 에이전트용 작업 규칙 |
+| [`ESSENTIAL.md`](ESSENTIAL.md) | 5-minute summary and handover (Korean) |
+| [`docs/PRD.md`](docs/PRD.md) | What and why (Korean) |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How: pipeline, name resolution rules, **pitfalls** (Korean) |
+| [`CLAUDE.md`](CLAUDE.md) | Working rules for coding agents (Korean) |
 
-## 라이선스
+## License
 
-MIT — [`LICENSE`](LICENSE)
+MIT, see [`LICENSE`](LICENSE)
