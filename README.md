@@ -94,10 +94,10 @@ python test_twbmap.py      # expect 12/12 passing
 
 | Doc | Contents |
 |---|---|
-| [`ESSENTIAL.md`](ESSENTIAL.md) | 5-minute summary and handover (Korean) |
-| [`docs/PRD.md`](docs/PRD.md) | What and why (Korean) |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How: pipeline, name resolution rules, **pitfalls** (Korean) |
-| [`CLAUDE.md`](CLAUDE.md) | Working rules for coding agents (Korean) |
+| [`ESSENTIAL.en.md`](ESSENTIAL.en.md) | 5-minute summary and handover |
+| [`docs/PRD.en.md`](docs/PRD.en.md) | What and why |
+| [`docs/ARCHITECTURE.en.md`](docs/ARCHITECTURE.en.md) | How: pipeline, name resolution rules, **pitfalls** |
+| [`CLAUDE.md`](CLAUDE.md) | Working rules for coding agents (Korean only) |
 
 ## License
 
