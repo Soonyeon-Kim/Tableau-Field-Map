@@ -2,7 +2,7 @@
   "name": "tableau-field-map",
   "displayName": "Tableau Field Map",
   "description": "Map calculated-field lineage inside a Tableau workbook (.twbx/.twb): source column to calculation to sheet to dashboard, plus consolidation candidates. Python stdlib only, runs offline.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": { "name": "Soonyeon Kim" },
   "homepage": "https://github.com/Soonyeon-Kim/Tableau-Field-Map",
   "repository": "https://github.com/Soonyeon-Kim/Tableau-Field-Map",
