@@ -225,8 +225,10 @@ const RENAME_WHY_EN = {
   '이름에 (복사본)이 남아 있다': 'Name still contains "(copy)"',
 };
 const whyText = w => lang === 'en' ? (RENAME_WHY_EN[w] ?? w) : w;
-let lang = 'ko';
-try { lang = localStorage.getItem('twbmap-lang') || 'ko'; } catch {}
+// 아래 비교의 토큰은 twbmap.py --lang 값으로 치환된다. 치환 전(템플릿을 그대로 연 경우)에는 ko.
+const DEFAULT_LANG = '__LANG__' === 'en' ? 'en' : 'ko';
+let lang = DEFAULT_LANG;
+try { lang = localStorage.getItem('twbmap-lang') || DEFAULT_LANG; } catch {}
 const t = (key, vars) => {
   let s = I18N[key][lang];
   if (vars) for (const k in vars) s = s.replace(`{${k}}`, vars[k]);

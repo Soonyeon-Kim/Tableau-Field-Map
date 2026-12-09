@@ -34,9 +34,10 @@ Claude generates `map.html` and summarizes the merge candidates and unused candi
 ```bash
 git clone https://github.com/Soonyeon-Kim/Tableau-Field-Map.git
 cd Tableau-Field-Map
-python twbmap.py "<your workbook>.twbx" --out out/
+python twbmap.py "<your workbook>.twbx" --out out/ --lang en
 ```
 
+`--lang en` makes `map.md`, the console messages and the default UI of `map.html` English (the default is `ko`).
 Python 3.9+ is all you need. You never have to edit the code: pass your own workbook path.
 To try it first, run the bundled sample:
 
@@ -89,7 +90,7 @@ The only workbook committed to this repository is the public sample in `examples
 ## Development
 
 ```bash
-python test_twbmap.py      # expect 12/12 passing
+python test_twbmap.py      # expect 14/14 passing
 ```
 
 | Doc | Contents |

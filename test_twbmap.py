@@ -89,6 +89,53 @@ def test_pointerdown_does_not_capture():
     assert "setPointerCapture" in tpl, "드래그가 화면 밖으로 나가면 끊긴다 — pointermove에서는 잡아야 한다"
 
 
+def _run_main(*argv):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        code = twbmap.main([str(a) for a in argv])
+    return code, buf.getvalue()
+
+
+def test_lang_en_outputs_english():
+    """--lang en: map.md·콘솔·HTML 기본 언어가 영어. 기본값(ko)은 그대로 한국어여야 한다(기존 사용자 보호)."""
+    import re
+    hangul = re.compile(r"[가-힣]")
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        base = [WB, "--descriptions", d / "desc.json"]
+        code, out = _run_main(*base, "--out", d / "ko")
+        assert code == 0 and "계산식" in out
+        assert "## 통합 후보" in (d / "ko" / "map.md").read_text("utf-8")
+        assert "const DEFAULT_LANG = 'ko' ===" in (d / "ko" / "map.html").read_text("utf-8")
+
+        code, out = _run_main(*base, "--out", d / "en", "--lang", "en")
+        assert code == 0, out
+        assert "calc" in out and not hangul.search(out), out    # 콘솔 요약에 한글이 없다
+        md = (d / "en" / "map.md").read_text("utf-8")
+        assert "## Merge candidates" in md and "## 통합 후보" not in md
+        assert "Similarity" in md and "## Unused candidates" in md
+        assert "const DEFAULT_LANG = 'en' ===" in (d / "en" / "map.html").read_text("utf-8")
+
+        # 해석 실패 경로도 영어로 나온다
+        wb = d / "x.twb"
+        wb.write_text("<workbook><datasources><datasource name='DS'><column name='[a]'"
+                      " caption='A'><calculation formula='[missing] + 1'/></column>"
+                      "</datasource></datasources></workbook>", "utf-8")
+        code, out = _run_main(wb, "--out", d / "u", "--descriptions", d / "d2.json", "--lang", "en")
+        assert code == 2 and "[unresolved]" in out and "missing" in out, out
+        assert "미해석" not in out, out
+        _, out = _run_main(d / "none.twb", "--lang", "en")
+        assert "[error]" in out, out
+
+
+def test_render_md_translates_rename_reasons():
+    """이름 점검의 사유는 분석 결과에 한국어 키로 들어 있다. 영어 리포트에서는 번역돼야 한다."""
+    data = twbmap.build(twbmap.parse(twbmap.load_twb(WB)), twbmap.analyze(twbmap.parse(twbmap.load_twb(WB))), {})
+    data["analyses"]["rename"] = [{"field": "X", "why": "기본 이름이 그대로 남아 있다"}]
+    assert "Default name left unchanged" in twbmap.render_md(data, "en")
+    assert "기본 이름이 그대로 남아 있다" in twbmap.render_md(data, "ko")
+
+
 def test_fit_leaves_room_for_minimap():
     """가로로 넓은 그래프가 오른쪽 위 미니맵 밑으로 들어가면 마지막 열(대시보드)이 가려진다.
 

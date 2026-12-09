@@ -38,6 +38,8 @@ cd Tableau-Field-Map
 python twbmap.py "<내 워크북>.twbx" --out out/
 ```
 
+영어 리포트가 필요하면 `--lang en`을 붙인다. `map.md`·콘솔 메시지·`map.html` 기본 UI가 영어가 된다(기본값은 `ko`).
+
 Python 3.9+ 외에 필요한 것이 없다. 코드를 고칠 필요도 없다 — 워크북 경로만 바꿔 넣으면 된다.
 먼저 써보고 싶으면 샘플로 실행한다.
 
@@ -88,7 +90,7 @@ python twbmap.py examples/salesforce-opportunities.twb --out out/sample
 ## 개발
 
 ```bash
-python test_twbmap.py      # 12/12 통과 기대
+python test_twbmap.py      # 14/14 통과 기대
 ```
 
 | 문서 | 내용 |

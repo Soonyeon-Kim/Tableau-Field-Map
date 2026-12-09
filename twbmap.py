@@ -43,7 +43,7 @@ def fold(s: str) -> str:
     return unicodedata.normalize("NFC", s or "").casefold().strip()
 
 
-def safe_parse(raw: bytes) -> ET.Element:
+def safe_parse(raw: bytes, lang: str = "ko") -> ET.Element:
     """DTD가 있는 XML은 거부한다.
 
     stdlib ElementTree는 billion-laughs 류 엔티티 폭탄에 취약하다. 워크북은 남이 준
@@ -51,19 +51,19 @@ def safe_parse(raw: bytes) -> ET.Element:
     정상 파일은 걸리지 않는다. defusedxml을 쓰면 더 깔끔하지만 의존성이 늘어난다.
     """
     if re.search(rb"<!(DOCTYPE|ENTITY)", raw[:65536], re.I):
-        raise SystemExit("[오류] DTD/엔티티 선언이 있는 워크북은 처리하지 않는다")
+        raise SystemExit(MSG[lang]["err_dtd"])
     return ET.fromstring(raw)
 
 
-def load_twb(path: Path) -> ET.Element:
+def load_twb(path: Path, lang: str = "ko") -> ET.Element:
     """.twbx는 zip이다. 내부 .twb 하나만 꺼낸다 — .hyper는 열지 않는다(수십 MB)."""
     if path.suffix.lower() == ".twb":
-        return safe_parse(path.read_bytes())
+        return safe_parse(path.read_bytes(), lang)
     with zipfile.ZipFile(path) as z:
         twb = [n for n in z.namelist() if n.lower().endswith(".twb")]
         if not twb:
-            raise SystemExit(f"[오류] .twb가 들어있지 않다: {path}")
-        return safe_parse(z.read(twb[0]))
+            raise SystemExit(MSG[lang]["err_no_twb"].format(path=path))
+        return safe_parse(z.read(twb[0]), lang)
 
 
 def field_refs(formula: str):
@@ -316,50 +316,125 @@ def build(model, an, desc) -> dict:
     }
 
 
-def render_md(data) -> str:
-    c, an = data["counts"], data["analyses"]
-    L = ["# 계산식 리니지 맵", "",
-         f"- 계산식 {c['calc']} · 파라미터 {c['param']} · 원본컬럼 {c['source']}"
-         f" · 시트 {c['sheet']} · 대시보드 {c['dashboard']}",
-         f"- 최대 리니지 층 {an['max_layer']} · 순환 {len(data['cycles'])}"
-         f" · 해석 실패 참조 {len(data['unresolved'])}",
-         f"- LOD 계산식 {an['lod_count']}개", ""]
+# ko가 원문이다. en은 같은 키의 번역 — 키를 추가하면 두 언어를 함께 채워라(test_lang_en_outputs_english가 막는다).
+MSG = {
+    "ko": {
+        "title": "# 계산식 리니지 맵",
+        "counts": "- 계산식 {calc} · 파라미터 {param} · 원본컬럼 {source} · 시트 {sheet} · 대시보드 {dashboard}",
+        "depth": "- 최대 리니지 층 {layer} · 순환 {cycles} · 해석 실패 참조 {unres}",
+        "lod": "- LOD 계산식 {n}개",
+        "merge_h": "## 통합 후보 (근거: 강함)",
+        "ident_h": "### 완전 동일 로직",
+        "sim_h": "### 유사 로직 ({thr} 이상, {n}쌍)",
+        "sim_cols": ["유사도", "필드 A", "필드 B"],
+        "more": "… 외 {n}쌍은 `map.json`에 있다.",
+        "reuse_h": "## 재사용도",
+        "reuse_cols": ["필드", "종류", "참조하는 수식 수"],
+        "leaves": "어떤 수식도 참조하지 않는 말단 계산식: **{n}개**",
+        "unused_h": "## 미사용 후보",
+        "unused_warn": ["> ⚠️ 대시보드 파라미터 컨트롤로만 쓰이는 파라미터는 시트 의존성에 잡히지 않는다.",
+                        "> 지우기 전에 반드시 대시보드에서 직접 확인하라."],
+        "none": "없음",
+        "rename_h": "## 이름 점검 (근거: 약함)",
+        "rename_note": "이미 존재하는 접두어 패밀리에서 이탈한 것만 지적한다. 전면 리네임 제안이 아니다.",
+        "families": "접두어 패밀리: ",
+        "nothing": "지적할 항목 없음",
+        "complex_h": "## 복잡도",
+        "complex_cols": ["필드", "수식 길이", "층", "LOD"],
+        "unres_h": "## 해석 실패한 참조",
+        "unres_note": "추측으로 메우지 않았다. 아래는 사람이 확인해야 한다.",
+        # CLI
+        "err_nofile": "[오류] 파일이 없다: {wb}",
+        "err_dtd": "[오류] DTD/엔티티 선언이 있는 워크북은 처리하지 않는다",
+        "err_no_twb": "[오류] .twb가 들어있지 않다: {path}",
+        "summary": "계산식 {calc} · 파라미터 {param} · 원본 {source} · 시트 {sheet} · 대시 {dashboard}"
+                   " | 최대 {layer}층 | 유사 {sim}쌍 | 미해석 {unres}",
+        "unres_item": "[미해석] {field} → {ref}",
+        "unres_err": "[오류] 해석 못 한 참조는 추측으로 메우지 않는다 — 위 목록을 사람이 확인하라",
+        "why": {},
+    },
+    "en": {
+        "title": "# Calculation lineage map",
+        "counts": "- Calculations {calc} · Parameters {param} · Source columns {source}"
+                  " · Sheets {sheet} · Dashboards {dashboard}",
+        "depth": "- Max lineage depth {layer} · cycles {cycles} · unresolved references {unres}",
+        "lod": "- LOD calculations: {n}",
+        "merge_h": "## Merge candidates (evidence: strong)",
+        "ident_h": "### Identical logic",
+        "sim_h": "### Similar logic ({thr} or more, {n} pairs)",
+        "sim_cols": ["Similarity", "Field A", "Field B"],
+        "more": "… and {n} more pairs are in `map.json`.",
+        "reuse_h": "## Reuse",
+        "reuse_cols": ["Field", "Kind", "Formulas referencing it"],
+        "leaves": "Leaf calculations that no formula references: **{n}**",
+        "unused_h": "## Unused candidates",
+        "unused_warn": ["> ⚠️ A parameter used only as a dashboard control does not show up as a sheet dependency.",
+                        "> Always check on the dashboard before deleting it."],
+        "none": "None",
+        "rename_h": "## Naming check (evidence: weak)",
+        "rename_note": "Only flags fields that break away from an existing prefix family."
+                       " This is not a full rename proposal.",
+        "families": "Prefix families: ",
+        "nothing": "Nothing to flag",
+        "complex_h": "## Complexity",
+        "complex_cols": ["Field", "Formula length", "Depth", "LOD"],
+        "unres_h": "## Unresolved references",
+        "unres_note": "Not filled in by guessing. A person needs to check the following.",
+        "err_nofile": "[error] File not found: {wb}",
+        "err_dtd": "[error] Workbooks with a DTD or entity declaration are not processed",
+        "err_no_twb": "[error] No .twb inside: {path}",
+        "summary": "{calc} calc · {param} param · {source} source · {sheet} sheet · {dashboard} dashboard"
+                   " | max depth {layer} | {sim} similar pairs | {unres} unresolved",
+        "unres_item": "[unresolved] {field} → {ref}",
+        "unres_err": "[error] Unresolved references are never filled in by guessing — a person must check the list above",
+        # analyze()가 한국어 문장을 사유 키로 저장한다(template.html의 RENAME_WHY_EN과 같은 표)
+        "why": {"기본 이름이 그대로 남아 있다": "Default name left unchanged",
+                "이름에 (복사본)이 남아 있다": 'Name still contains "(copy)"'},
+    },
+}
 
-    L += ["## 통합 후보 (근거: 강함)", ""]
+
+def render_md(data, lang="ko") -> str:
+    m = MSG[lang]
+    c, an = data["counts"], data["analyses"]
+    row = lambda cols: "| " + " | ".join(cols) + " |"
+    L = [m["title"], "",
+         m["counts"].format(**c),
+         m["depth"].format(layer=an["max_layer"], cycles=len(data["cycles"]),
+                           unres=len(data["unresolved"])),
+         m["lod"].format(n=an["lod_count"]), ""]
+
+    L += [m["merge_h"], ""]
     if an["identical"]:
-        L += ["### 완전 동일 로직", ""]
+        L += [m["ident_h"], ""]
         L += [f"- `{', '.join(g['fields'])}` — `{short(g['formula'])}`" for g in an["identical"]]
         L += [""]
-    L += [f"### 유사 로직 ({SIMILAR_THRESHOLD} 이상, {len(an['similar'])}쌍)", "",
-          "| 유사도 | 필드 A | 필드 B |", "|---|---|---|"]
+    L += [m["sim_h"].format(thr=SIMILAR_THRESHOLD, n=len(an["similar"])), "",
+          row(m["sim_cols"]), "|---|---|---|"]
     L += [f"| {s['ratio']} | {s['a']} | {s['b']} |" for s in an["similar"][:40]]
     if len(an["similar"]) > 40:
-        L += ["", f"… 외 {len(an['similar']) - 40}쌍은 `map.json`에 있다."]
+        L += ["", m["more"].format(n=len(an["similar"]) - 40)]
     L += [""]
 
-    L += ["## 재사용도", "", "| 필드 | 종류 | 참조하는 수식 수 |", "|---|---|---|"]
+    L += [m["reuse_h"], "", row(m["reuse_cols"]), "|---|---|---|"]
     L += [f"| {h['field']} | {h['kind']} | {h['fan_in']} |" for h in an["hubs"]]
-    L += ["", f"어떤 수식도 참조하지 않는 말단 계산식: **{an['leaves']}개**", ""]
+    L += ["", m["leaves"].format(n=an["leaves"]), ""]
 
-    L += ["## 미사용 후보", "",
-          "> ⚠️ 대시보드 파라미터 컨트롤로만 쓰이는 파라미터는 시트 의존성에 잡히지 않는다.",
-          "> 지우기 전에 반드시 대시보드에서 직접 확인하라.", ""]
-    L += [f"- {u['field']} ({u['kind']})" for u in an["unused"]] or ["없음"]
+    L += [m["unused_h"], "", *m["unused_warn"], ""]
+    L += [f"- {u['field']} ({u['kind']})" for u in an["unused"]] or [m["none"]]
     L += [""]
 
-    L += ["## 이름 점검 (근거: 약함)", "",
-          "이미 존재하는 접두어 패밀리에서 이탈한 것만 지적한다. 전면 리네임 제안이 아니다.", "",
-          "접두어 패밀리: " + ", ".join(f"`{p}`({n})" for p, n in an["families"][:10]), ""]
-    L += [f"- {r['field']} — {r['why']}" for r in an["rename"]] or ["지적할 항목 없음"]
+    L += [m["rename_h"], "", m["rename_note"], "",
+          m["families"] + ", ".join(f"`{p}`({n})" for p, n in an["families"][:10]), ""]
+    L += [f"- {r['field']} — {m['why'].get(r['why'], r['why'])}" for r in an["rename"]] or [m["nothing"]]
     L += [""]
 
-    L += ["## 복잡도", "", "| 필드 | 수식 길이 | 층 | LOD |", "|---|---|---|---|"]
+    L += [m["complex_h"], "", row(m["complex_cols"]), "|---|---|---|---|"]
     L += [f"| {x['field']} | {x['chars']} | {x['layer']} | {'O' if x['lod'] else ''} |"
           for x in an["complex"]]
 
     if data["unresolved"]:
-        L += ["", "## 해석 실패한 참조", "",
-              "추측으로 메우지 않았다. 아래는 사람이 확인해야 한다.", ""]
+        L += ["", m["unres_h"], "", m["unres_note"], ""]
         L += [f"- `{u['field']}` → `{u['ref']}`" for u in data["unresolved"]]
     return "\n".join(L) + "\n"
 
@@ -373,40 +448,41 @@ def main(argv=None) -> int:
     ap.add_argument("workbook", help=".twbx 또는 .twb 경로")
     ap.add_argument("--out", default="out", help="출력 폴더 (기본: out)")
     ap.add_argument("--descriptions", default="descriptions.json")
+    ap.add_argument("--lang", choices=sorted(MSG), default="ko",
+                    help="map.md·콘솔 메시지·map.html 기본 언어 / language of map.md, console output and the default of map.html (ko|en)")
     args = ap.parse_args(argv)
+    m = MSG[args.lang]
 
     wb = Path(args.workbook)
     if not wb.exists():
-        print(f"[오류] 파일이 없다: {wb}", file=sys.stderr)
+        print(m["err_nofile"].format(wb=wb), file=sys.stderr)
         return 1
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    model = parse(load_twb(wb))
+    model = parse(load_twb(wb, args.lang))
     an = analyze(model)
     desc = sync_descriptions(Path(args.descriptions), model["nodes"])
     data = build(model, an, desc)
 
     (out / "map.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=1, default=str), "utf-8")
-    (out / "map.md").write_text(render_md(data), "utf-8")
+    (out / "map.md").write_text(render_md(data, args.lang), "utf-8")
     tpl = Path(__file__).with_name("template.html")
     if tpl.exists():
         payload = html_payload(data)
         (out / "map.html").write_text(
-            tpl.read_text("utf-8").replace("__DATA__", payload), "utf-8")
+            tpl.read_text("utf-8").replace("__LANG__", args.lang).replace("__DATA__", payload), "utf-8")
 
     c = data["counts"]
-    print(f"계산식 {c['calc']} · 파라미터 {c['param']} · 원본 {c['source']}"
-          f" · 시트 {c['sheet']} · 대시 {c['dashboard']} | 최대 {an['max_layer']}층"
-          f" | 유사 {len(an['similar'])}쌍 | 미해석 {len(data['unresolved'])}")
+    print(m["summary"].format(**c, layer=an["max_layer"], sim=len(an["similar"]),
+                              unres=len(data["unresolved"])))
     print(f"→ {out}/map.json, map.md" + (", map.html" if tpl.exists() else ""))
 
     if data["unresolved"]:
         for u in data["unresolved"]:
-            print(f"[미해석] {u['field']} → {u['ref']}", file=sys.stderr)
-        print("[오류] 해석 못 한 참조는 추측으로 메우지 않는다 — 위 목록을 사람이 확인하라",
-              file=sys.stderr)
+            print(m["unres_item"].format(field=u["field"], ref=u["ref"]), file=sys.stderr)
+        print(m["unres_err"], file=sys.stderr)
         return 2
     return 0
 

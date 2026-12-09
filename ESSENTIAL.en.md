@@ -13,7 +13,7 @@ stdlib only. No install, no API key, no internet.
 ```bash
 cd <repo folder>          # the GitHub repo name and the local folder name may differ
 PYTHONUTF8=1 python twbmap.py "<workbook>.twbx"
-PYTHONUTF8=1 python test_twbmap.py          # should pass 12/12
+PYTHONUTF8=1 python test_twbmap.py          # should pass 14/14
 ```
 
 The tests run against the public sample `examples/salesforce-opportunities.twb` (sample data provided by Salesforce). Without that file, the one workbook check is skipped.
@@ -25,6 +25,8 @@ What gets produced (`out/`, never pushed to git):
 | `map.html` | Just open it in a browser. Single file, no CDN, so it works on a company network or offline |
 | `map.md` | Report: merge candidates, reuse counts, unused candidates, naming check. Track changes with git diff |
 | `map.json` | Raw data behind the two above |
+
+For an English report pass `--lang en` (`map.md`, console messages and the default UI of `map.html`). The default is `ko`.
 
 Without `PYTHONUTF8=1`, Korean text can raise `UnicodeEncodeError`. Use `python`, not `python3`.
 
@@ -59,7 +61,7 @@ Without `PYTHONUTF8=1`, Korean text can raise `UnicodeEncodeError`. Use `python`
 
 ## Current state (2026-09-19)
 
-- Parser, analysis, HTML and md all work. Tests pass 12/12, and the **public sample has 0 unresolved references**. If any appear, the CLI prints the list and fails with exit code `2`
+- Parser, analysis, HTML and md all work. Tests pass 14/14, and the **public sample has 0 unresolved references**. If any appear, the CLI prints the list and fails with exit code `2`
 - `descriptions.json` is only partly filled in and everything in it is a draft. The HTML marks these with a "draft description" badge
 - Nobody has reviewed it yet: 0 items have `reviewed: true`
 
