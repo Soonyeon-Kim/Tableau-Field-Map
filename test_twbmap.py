@@ -89,6 +89,37 @@ def test_pointerdown_does_not_capture():
     assert "setPointerCapture" in tpl, "드래그가 화면 밖으로 나가면 끊긴다 — pointermove에서는 잡아야 한다"
 
 
+def test_fit_leaves_room_for_minimap():
+    """가로로 넓은 그래프가 오른쪽 위 미니맵 밑으로 들어가면 마지막 열(대시보드)이 가려진다.
+
+    fit()이 화면 폭 전체에 맞추던 때의 증상이다. 크기 계산을 순수 함수 fitScale로 빼 두었으므로
+    Node로 그 함수만 꺼내 돌린다. Node가 없으면 건너뛴다(사용자 실행에는 Node가 필요 없다).
+    """
+    import shutil
+    import subprocess
+    import re
+    node = shutil.which("node")
+    if node is None:
+        print("! node가 없어 test_fit_leaves_room_for_minimap은 건너뛴다")
+        return
+    tpl = (Path(__file__).parent / "template.html").read_text("utf-8")
+    m = re.search(r"function fitScale\(.*?\n}\n", tpl, re.S)
+    # 호출부 회귀: mini는 <svg>라 offsetWidth가 undefined다 → gutter NaN → 그래프가 통째로 깨진다
+    assert "mini.offsetWidth" not in tpl, "mini는 SVG 요소다 — getBoundingClientRect().width를 써라"
+    assert m, "fitScale 함수가 없다 — fit()이 미니맵 자리를 계산하지 않는다"
+    js = m.group(0) + """
+const [bw, bh, rw, rh, gutter] = [1500, 220, 1300, 500, 216];
+const k = fitScale(bw, bh, rw, rh, gutter);
+console.log(JSON.stringify({k, right: 20 + bw * k, limit: rw - gutter}));
+"""
+    out = subprocess.run([node, "-e", js], capture_output=True, text=True, check=True).stdout
+    r = json.loads(out)
+    assert r["right"] <= r["limit"] + 1e-6, r   # 그래프 오른쪽 끝이 미니맵 띠 왼쪽에 머문다
+    # 여유가 충분하면(작은 그래프) 줄이지 않는다
+    js2 = m.group(0) + "console.log(fitScale(400, 200, 1300, 500, 216))"
+    assert float(subprocess.run([node, "-e", js2], capture_output=True, text=True, check=True).stdout) == 1.0
+
+
 def test_dashboard_scope_selector():
     """대시보드 선택기: 2개 미만이면 숨겨져야 하고, 전체 맵은 반드시 dashScope를 거친 뒤 그려야 한다.
 

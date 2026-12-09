@@ -528,12 +528,20 @@ function zoom(f, cx, cy) {
   view.k = k;
   applyView();
 }
+/* 오른쪽 위 미니맵이 차지하는 띠(gutter)를 뺀 폭에 맞춘다.
+   화면 폭 전체에 맞추면 가로로 넓은 그래프의 마지막 열(대시보드)이 미니맵 밑에 깔려 가려진다.
+   왼쪽 여백 20px도 뺀다. 여유가 있으면(작은 그래프) 줄이지 않는다. */
+function fitScale(bw, bh, rw, rh, gutter) {
+  return Math.min(1, (rw - 20 - gutter) / bw, rh / bh);
+}
 function fit() {
   const xs = [...lastPos.values()];
   if (!xs.length) { view = {x: 0, y: 0, k: 1}; applyView(); return; }
   const bw = Math.max(...xs.map(p => p.x)) + 240, bh = Math.max(...xs.map(p => p.y)) + 70;
   const r = svg.getBoundingClientRect();
-  view = {k: Math.min(1, r.width / bw, r.height / bh), x: 20, y: 20};
+  // mini는 <svg>라 offsetWidth가 없다(undefined → NaN → 그래프가 통째로 깨진다). 미니맵 폭 + CSS right 여백 + 간격
+  const gutter = mini.getBoundingClientRect().width + 14 + 12;
+  view = {k: fitScale(bw, bh, r.width, r.height, gutter), x: 20, y: 20};
   applyView();
 }
 function setFull(on) {
