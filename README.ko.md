@@ -90,7 +90,7 @@ python twbmap.py examples/salesforce-opportunities.twb --out out/sample
 ## 개발
 
 ```bash
-python test_twbmap.py      # 14/14 통과 기대
+python test_twbmap.py      # 15/15 통과 기대
 ```
 
 | 문서 | 내용 |
@@ -98,7 +98,7 @@ python test_twbmap.py      # 14/14 통과 기대
 | [`ESSENTIAL.md`](ESSENTIAL.md) | 5분 요약 · 인수인계 |
 | [`docs/PRD.md`](docs/PRD.md) | 무엇을·왜 |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 어떻게 — 파이프라인, 이름 해석 규칙, **함정** |
-| [`CLAUDE.md`](CLAUDE.md) | 코딩 에이전트용 작업 규칙 |
+| [`CLAUDE.md`](CLAUDE.md) | 코딩 에이전트용 작업 규칙 (영문: [`CLAUDE.en.md`](CLAUDE.en.md)) |
 
 ## 라이선스
 

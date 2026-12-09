@@ -136,6 +136,24 @@ def test_render_md_translates_rename_reasons():
     assert "기본 이름이 그대로 남아 있다" in twbmap.render_md(data, "ko")
 
 
+def test_claude_md_translations_in_sync():
+    """CLAUDE.md(한글, 에이전트가 읽는 원본)와 CLAUDE.en.md의 구조가 어긋나면 안전 규칙이 한쪽에서만 사라진다.
+
+    내용까지는 못 보지만, DON'T 항목 하나를 한쪽에서만 지우거나 추가하는 실수는 개수로 잡힌다.
+    """
+    import re
+    root = Path(__file__).parent
+
+    def shape(name):
+        lines = (root / name).read_text("utf-8").splitlines()
+        count = lambda pat: sum(bool(re.match(pat, ln)) for ln in lines)
+        return {"h2": count(r"## "), "bullets": count(r"\s*- "),
+                "numbered": count(r"\d+\. "), "fences": count(r"\s*```")}
+
+    ko, en = shape("CLAUDE.md"), shape("CLAUDE.en.md")
+    assert ko == en, f"CLAUDE.md와 CLAUDE.en.md 구조가 다르다: ko={ko} en={en}"
+
+
 def test_fit_leaves_room_for_minimap():
     """가로로 넓은 그래프가 오른쪽 위 미니맵 밑으로 들어가면 마지막 열(대시보드)이 가려진다.
 

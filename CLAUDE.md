@@ -1,5 +1,7 @@
 # CLAUDE.md — Tableau-Field-Map
 
+> 영문판: [`CLAUDE.en.md`](CLAUDE.en.md). **이 파일(한글)이 원본이다.** 규칙을 바꾸면 영문판도 함께 고쳐라. 구조가 어긋나면 `test_claude_md_translations_in_sync`가 잡는다.
+
 Tableau 워크북(`.twbx`)의 계산식 리니지 맵을 만드는 CLI. 콜드스타트 요약은 `ESSENTIAL.md`, 설계 배경은 `docs/PRD.md`, 구조는 `docs/ARCHITECTURE.md`.
 
 ## 작업 시작 전
@@ -11,7 +13,7 @@ Tableau 워크북(`.twbx`)의 계산식 리니지 맵을 만드는 CLI. 콜드�
 
 ```bash
 PYTHONUTF8=1 python twbmap.py "<파일.twbx>" --out out/
-PYTHONUTF8=1 python test_twbmap.py     # 14/14 통과 기대. 세션 종료 시 Stop 훅(.claude/hooks/verify-gate.ps1)이 자동 실행한다
+PYTHONUTF8=1 python test_twbmap.py     # 15/15 통과 기대. 세션 종료 시 Stop 훅(.claude/hooks/verify-gate.ps1)이 자동 실행한다
 ```
 
 - `python3`이 아니라 `python`이다. `python3`은 Windows Store 스텁이다

@@ -13,7 +13,7 @@ stdlib만 쓴다. 설치할 것도, API 키도, 인터넷도 필요 없다.
 ```bash
 cd <repo 폴더>          # GitHub 저장소명과 로컬 폴더명이 다를 수 있다
 PYTHONUTF8=1 python twbmap.py "<워크북>.twbx"
-PYTHONUTF8=1 python test_twbmap.py          # 14/14 통과해야 정상
+PYTHONUTF8=1 python test_twbmap.py          # 15/15 통과해야 정상
 ```
 
 테스트는 공개 샘플 `examples/salesforce-opportunities.twb`(Salesforce 제공 샘플 데이터)로 돈다. 이 파일이 없으면 워크북 검사 1건은 건너뛴다.
@@ -60,7 +60,7 @@ PYTHONUTF8=1 python test_twbmap.py          # 14/14 통과해야 정상
 
 ## 지금 상태 (2026-09-19)
 
-- 파서·분석·HTML·md 전부 동작. 테스트 14/14 통과, **공개 샘플 미해석 참조 0건** — 미해석이 생기면 CLI가 목록을 찍고 종료코드 `2`로 실패한다
+- 파서·분석·HTML·md 전부 동작. 테스트 15/15 통과, **공개 샘플 미해석 참조 0건** — 미해석이 생기면 CLI가 목록을 찍고 종료코드 `2`로 실패한다
 - 설명(`descriptions.json`)은 아직 일부만 채워져 있고 전부 초안이다. HTML에서 "설명 초안" 배지로 표시된다
 - 검수한 사람이 아직 없다 — `reviewed: true`인 항목이 0개다
 

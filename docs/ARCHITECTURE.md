@@ -17,7 +17,7 @@
 │   └── ARCHITECTURE.md  # 이 파일 — 어떻게 (영문: ARCHITECTURE.en.md)
 ├── README.md            # 공개 저장소 첫 화면 (영문). 한글은 README.ko.md
 ├── LICENSE              # MIT
-├── CLAUDE.md            # 작업 규칙 (본문)
+├── CLAUDE.md            # 작업 규칙 (본문) (영문: CLAUDE.en.md)
 ├── ESSENTIAL.md         # 콜드스타트 5분 요약 · 인수인계용 (영문: ESSENTIAL.en.md)
 ├── .gitignore           # 워크북·descriptions.json·*.local.*·out/·map.* — 사내 이름 유출 차단
 └── out/                 # map.json / map.md / map.html (gitignore)

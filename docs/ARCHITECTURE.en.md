@@ -17,7 +17,7 @@
 │   └── ARCHITECTURE.md  # how (English: ARCHITECTURE.en.md)
 ├── README.md            # public repo front page (English). Korean is README.ko.md
 ├── LICENSE              # MIT
-├── CLAUDE.md            # working rules (the source of truth, in Korean)
+├── CLAUDE.md            # working rules (the source of truth, in Korean; English: CLAUDE.en.md)
 ├── ESSENTIAL.md         # cold-start 5-minute summary and handover (English: ESSENTIAL.en.md)
 ├── .gitignore           # workbooks, descriptions.json, *.local.*, out/, map.*: blocks leaks of internal names
 └── out/                 # map.json / map.md / map.html (gitignored)

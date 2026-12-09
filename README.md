@@ -90,7 +90,7 @@ The only workbook committed to this repository is the public sample in `examples
 ## Development
 
 ```bash
-python test_twbmap.py      # expect 14/14 passing
+python test_twbmap.py      # expect 15/15 passing
 ```
 
 | Doc | Contents |
@@ -98,7 +98,7 @@ python test_twbmap.py      # expect 14/14 passing
 | [`ESSENTIAL.en.md`](ESSENTIAL.en.md) | 5-minute summary and handover |
 | [`docs/PRD.en.md`](docs/PRD.en.md) | What and why |
 | [`docs/ARCHITECTURE.en.md`](docs/ARCHITECTURE.en.md) | How: pipeline, name resolution rules, **pitfalls** |
-| [`CLAUDE.md`](CLAUDE.md) | Working rules for coding agents (Korean only) |
+| [`CLAUDE.en.md`](CLAUDE.en.md) | Working rules for coding agents (the loaded source is the Korean `CLAUDE.md`) |
 
 ## License
 
