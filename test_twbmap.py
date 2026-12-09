@@ -3,8 +3,9 @@
 
     PYTHONUTF8=1 python test_twbmap.py
 
-기준 워크북의 실측값은 `fixtures.local.json`에 둔다(사내 필드명이 들어가므로 커밋하지
-않는다). 워크북이나 픽스처 파일이 없으면 구조에 의존하지 않는 검사만 돌린다.
+기준 워크북은 공개 샘플 `examples/salesforce-opportunities.twb`, 실측값은 옆의
+`.fixture.json`이다. 둘 중 하나라도 없으면 구조에 의존하지 않는 검사만 돌린다.
+(사내 워크북을 쓰는 검사는 이 파일에 두지 않는다 — 필드명이 새면 안 된다)
 """
 import contextlib
 import io
@@ -14,8 +15,9 @@ from pathlib import Path
 
 import twbmap
 
-WB = next(Path(__file__).parent.glob("*.twbx"), None)
-FIXTURES = Path(__file__).parent / "fixtures.local.json"
+EX = Path(__file__).parent / "examples"
+WB = EX / "salesforce-opportunities.twb"
+FIXTURES = EX / "salesforce-opportunities.fixture.json"
 
 
 def test_field_refs():
@@ -158,7 +160,7 @@ def test_unresolved_is_not_silent():
 
 
 def test_workbook():
-    """기준 워크북 실측값(fixtures.local.json). 파서를 고치면 이 숫자들이 먼저 깨진다."""
+    """공개 샘플 실측값(examples/*.fixture.json). 파서를 고치면 이 숫자들이 먼저 깨진다."""
     fx = json.loads(FIXTURES.read_text("utf-8"))
     model = twbmap.parse(twbmap.load_twb(WB))
     an = twbmap.analyze(model)
@@ -198,9 +200,9 @@ def test_workbook():
 
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
-    if WB is None or not FIXTURES.exists():
+    if not (WB.exists() and FIXTURES.exists()):
         tests = [t for t in tests if t.__name__ != "test_workbook"]
-        print("! .twbx 또는 fixtures.local.json이 없어 워크북 검사는 건너뛴다")
+        print("! 샘플 워크북 또는 픽스처가 없어 워크북 검사는 건너뛴다")
     failed = 0
     for t in tests:
         try:

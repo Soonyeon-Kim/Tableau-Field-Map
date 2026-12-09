@@ -11,10 +11,10 @@ stdlib만 쓴다. 설치할 것도, API 키도, 인터넷도 필요 없다.
 ```bash
 cd <repo 폴더>          # GitHub 저장소명과 로컬 폴더명이 다를 수 있다
 PYTHONUTF8=1 python twbmap.py "<워크북>.twbx"
-PYTHONUTF8=1 python test_twbmap.py          # 8/8 통과해야 정상
+PYTHONUTF8=1 python test_twbmap.py          # 10/10 통과해야 정상
 ```
 
-`.twbx`와 `fixtures.local.json`(아래 참고)이 없으면 워크북 검사 1건은 건너뛴다.
+테스트는 공개 샘플 `examples/salesforce-opportunities.twb`(Salesforce 제공 샘플 데이터)로 돈다. 이 파일이 없으면 워크북 검사 1건은 건너뛴다.
 
 만들어지는 것 (`out/`, git에 올라가지 않는다):
 
@@ -48,15 +48,15 @@ PYTHONUTF8=1 python test_twbmap.py          # 8/8 통과해야 정상
 |---|---|---|
 | `*.twbx` `*.twb` `*.hyper` `*.twbr` | 사내 실적 데이터 내장 | gitignore |
 | `descriptions.json` | 필드별 한국어 설명. 실행하면 자동 생성·병합된다 | gitignore |
-| `fixtures.local.json` | 기준 워크북 실측값(테스트 픽스처). 스키마는 `test_twbmap.py:test_workbook` | gitignore |
-| `NOTES.local.md` | 기준 워크북에 대해 알아낸 것(허브·구조·검수 대상) | gitignore |
+| `examples/salesforce-opportunities.twb` + `.fixture.json` | 공개 샘플과 테스트 픽스처. 스키마는 `test_twbmap.py:test_workbook` | **커밋함**(유일한 예외) |
+| `NOTES.local.md` | 워크북에 대해 알아낸 것(허브·구조·검수 대상) | gitignore |
 | `out/` | 산출물 | gitignore |
 
 **공개 문서(`ESSENTIAL.md`·`CLAUDE.md`·`docs/`)와 코드에는 사내 필드명·시트명·워크북명을 적지 마라.** 예시가 필요하면 `계산식 A`·`원본컬럼 X` 같은 가명을 쓴다.
 
 ## 지금 상태 (2026-09-19)
 
-- 파서·분석·HTML·md 전부 동작. 테스트 8/8 통과, **기준 워크북 미해석 참조 0건** — 미해석이 생기면 CLI가 목록을 찍고 종료코드 `2`로 실패한다
+- 파서·분석·HTML·md 전부 동작. 테스트 10/10 통과, **공개 샘플 미해석 참조 0건** — 미해석이 생기면 CLI가 목록을 찍고 종료코드 `2`로 실패한다
 - 설명(`descriptions.json`)은 아직 일부만 채워져 있고 전부 초안이다. HTML에서 "설명 초안" 배지로 표시된다
 - 검수한 사람이 아직 없다 — `reviewed: true`인 항목이 0개다
 

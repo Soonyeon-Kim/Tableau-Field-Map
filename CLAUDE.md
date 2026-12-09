@@ -20,9 +20,10 @@ PYTHONUTF8=1 python test_twbmap.py     # 10/10 통과 기대. 세션 종료 시 
 ## DON'T
 
 - **`.twbx` / `.twb` / `.twbr` / `.hyper`를 커밋하지 마라.** 사내 실적 데이터가 내장돼 있다. `.gitignore`에 걸려 있으니 `-f`로 강제 추가하지 마라
+  - **유일한 예외: `examples/salesforce-opportunities.twb`** (+ 같은 이름의 `.fixture.json`). Salesforce가 대시보드 제작용으로 제공하는 샘플 데이터이고 실제 조직 데이터가 아니다(2026-12-09 사용자 확인). `.hyper`와 Tableau Cloud 사이트명·author-id를 제거한 정리본이며 `.gitignore`에 `!` 예외로 걸려 있다. 원본 `Summary.twbx`는 사이트명이 들어 있어 여전히 커밋 금지다. 예외를 다른 파일로 넓히지 마라
   (`.twbr`은 Tableau가 워크북을 열면 남기는 복구 파일이다. 워크북 XML 그대로라 원본과 같은 크기다)
 - **사내 필드명·시트명·워크북명을 추적 파일에 적지 마라.** 코드·`CLAUDE.md`·`ESSENTIAL.md`·`docs/`·커밋 메시지 전부 해당한다.
-  예시가 필요하면 `계산식 A`·`원본컬럼 X` 같은 가명을 쓴다. 실물은 gitignore된 `descriptions.json`·`fixtures.local.json`·`NOTES.local.md`에만 둔다
+  예시가 필요하면 `계산식 A`·`원본컬럼 X` 같은 가명을 쓴다. 실물은 gitignore된 `descriptions.json`·`*.local.*`에만 둔다. 테스트 픽스처는 공개 샘플(`examples/`)을 쓴다 — 사내 워크북 검증이 필요하면 추적 파일 밖에 따로 둔다
 - **`git add -A`를 쓰지 마라.** `.gitignore`가 아직 모르는 파일이 딸려 들어온다(2026-09-19 `.twbr`이 그랬다).
   파일을 지정하고 `git diff --cached --name-only`로 확인하라
 - **`descriptions.json`의 기존 `desc`를 덮어쓰지 마라.** 없는 키만 추가한다. 이게 깨지면 사람이 쓴 설명이 조용히 사라진다

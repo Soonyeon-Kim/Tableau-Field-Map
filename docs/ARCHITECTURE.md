@@ -6,9 +6,9 @@
 <repo 폴더>/
 ├── twbmap.py            # 전부: 파싱 → 그래프 → 분석 → 렌더 (단일 파일)
 ├── template.html        # 단일 파일 SVG 뷰어(외부 라이브러리·CDN 없음). __DATA__에 JSON 주입
-├── test_twbmap.py       # assert 기반. 워크북 실측값은 fixtures.local.json(gitignore)
+├── test_twbmap.py       # assert 기반. 워크북 실측값은 examples/*.fixture.json(공개 샘플)
 ├── descriptions.json    # 필드별 한국어 설명 (Claude 초안 + 사람 검수) — gitignore
-├── fixtures.local.json  # 기준 워크북 실측값(테스트 픽스처) — gitignore
+├── examples/            # 공개 샘플 워크북(.twb, 정리본)과 픽스처 — 유일한 커밋 예외
 ├── NOTES.local.md       # 기준 워크북에 대해 알아낸 것 — gitignore
 ├── docs/
 │   ├── PRD.md           # 무엇을·왜
@@ -58,7 +58,7 @@ CLI 규약은 같은 계열 비공개 도구의 CLI를 따른다 — `argparse`,
 | `sheet` | `worksheets/worksheet/@name` |
 | `dashboard` | `dashboards/dashboard/@name` |
 
-기준 워크북의 종류별 수량은 `fixtures.local.json`에 있다(로컬 전용).
+공개 샘플의 종류별 수량은 `examples/salesforce-opportunities.fixture.json`에 있다.
 
 엣지 3종:
 

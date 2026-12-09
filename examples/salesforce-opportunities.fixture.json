@@ -1,0 +1,12 @@
+{
+  "_comment": "examples/salesforce-opportunities.twb 실측값. 공개 샘플(Salesforce 기회 데이터)이라 커밋한다",
+  "kinds": {"calc": 11, "source": 412, "sheet": 8, "dashboard": 1},
+  "max_layer": 2,
+  "min_similar": 2,
+  "trend_marker": "rate",
+  "min_trend_pairs": 1,
+  "dashboard_id": "dash::기회 개요",
+  "dashboard_sheets": 7,
+  "lineage_target": "# of Wins",
+  "lineage_upstream": ["Closed", "Opportunity ID", "Won"]
+}
