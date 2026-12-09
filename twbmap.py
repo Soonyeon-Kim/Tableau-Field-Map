@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Tableau 워크북(.twbx/.twb)에서 계산식 리니지 맵을 만든다.
 
-    PYTHONUTF8=1 python twbmap.py <파일.twbx> --out out/
+    python twbmap.py <파일.twbx> --out out/
 
 종료코드: 0 성공 / 1 입력·환경 오류 / 2 미해석 참조 있음
 """
@@ -311,7 +311,8 @@ def build(model, an, desc) -> dict:
         "analyses": an,
         "unresolved": model["unresolved"],
         "cycles": model["cycles"],
-        "counts": collections.Counter(n["kind"] for n in nodes.values()),
+        "counts": {k: sum(n["kind"] == k for n in nodes.values())  # 0도 키로 남긴다(화면이 undefined를 찍지 않게)
+                   for k in ("calc", "param", "source", "sheet", "dashboard")},
     }
 
 
@@ -364,6 +365,10 @@ def render_md(data) -> str:
 
 
 def main(argv=None) -> int:
+    # 콘솔 인코딩(cp949 등)이 못 쓰는 글자(이모지 등)가 필드명에 있어도 죽지 않게 한다
+    for st in (sys.stdout, sys.stderr):
+        if hasattr(st, "reconfigure"):  # 테스트가 StringIO로 바꿔 끼우는 경우는 건너뛴다
+            st.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description="Tableau 워크북 계산식 리니지 맵")
     ap.add_argument("workbook", help=".twbx 또는 .twb 경로")
     ap.add_argument("--out", default="out", help="출력 폴더 (기본: out)")

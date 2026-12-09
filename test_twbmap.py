@@ -144,6 +144,14 @@ def test_dashboard_scope_is_top_level_filter():
         "dashsel 변경도 selectDashboard 하나로 들어와야 좌측 목록과 어긋나지 않는다"
 
 
+def test_counts_include_every_kind():
+    """파라미터가 없는 워크북에서 counts에 param 키가 빠지면 화면 헤더가 'undefined'로 찍힌다."""
+    data = twbmap.build(twbmap.parse(twbmap.load_twb(WB)), {}, {})
+    counts = json.loads(json.dumps(data, default=str))["counts"]
+    for kind in ("calc", "param", "source", "sheet", "dashboard"):
+        assert kind in counts, counts
+
+
 def test_unresolved_is_not_silent():
     """해석 못 한 참조가 있으면 조용히 성공하면 안 된다 (PRD 성공 기준: 환각 없음)."""
     with tempfile.TemporaryDirectory() as d:

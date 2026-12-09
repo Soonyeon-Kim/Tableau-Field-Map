@@ -1,0 +1,12 @@
+{
+  "name": "tableau-field-map",
+  "owner": { "name": "Soonyeon Kim" },
+  "description": "Tableau calculated-field lineage map from a .twbx, offline, no install",
+  "plugins": [
+    {
+      "name": "tableau-field-map",
+      "source": "./",
+      "description": "Map calculated-field lineage in a Tableau workbook and list consolidation candidates. Opens as a single offline HTML."
+    }
+  ]
+}
